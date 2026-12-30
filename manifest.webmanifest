@@ -1,0 +1,19 @@
+{
+  "name": "Игра Даше — приключение в ПВЗ",
+  "short_name": "Игра Даше",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#241a38",
+  "theme_color": "#241a38",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23e85cae'/%3E%3Ccircle cx='256' cy='208' r='112' fill='%23ffe0cb'/%3E%3Cpath d='M144 203c0-151 224-151 224 0v92c-36-17-60-45-72-83-33 34-82 54-152 53z' fill='%2375415e'/%3E%3Cpath d='M156 346c44-46 156-46 200 0l38 106H118z' fill='%23f15eac'/%3E%3Ccircle cx='216' cy='219' r='12' fill='%233a2340'/%3E%3Ccircle cx='296' cy='219' r='12' fill='%233a2340'/%3E%3Cpath d='M232 257q24 24 48 0' fill='none' stroke='%23a83d63' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

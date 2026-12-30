@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#241a38">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Игра Даше — приключение в ПВЗ</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+    <canvas id="game" width="1280" height="720" aria-label="Игра Даше"></canvas>
+
+    <header id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="level-card"><b id="levelName">Уровень 1/10</b><span id="levelTheme">Уютная комната</span></div>
+        <div class="objective-card" id="objective">Косметика 0/4 · Провода не подключены · Груз не установлен</div>
+      </div>
+      <div class="hud-right">
+        <div class="hazard-legend">
+          <span class="legend lava"><i></i>ЛАВА</span>
+          <span class="legend water"><i></i>ВОДА</span>
+          <span class="legend glue"><i></i>ЛАК</span>
+          <span class="legend-note">Вода безопасна • Лава и лак опасны</span>
+        </div>
+        <button id="soundBtn" class="sound-button" type="button" title="Включить или выключить звук">♫</button>
+      </div>
+    </header>
+    <div id="hint" class="hidden"></div>
+
+    <section id="menu" class="overlay">
+      <div class="panel main-panel">
+        <div class="eyebrow">ПРИКЛЮЧЕНИЕ · ГОЛОВОЛОМКИ · ПВЗ</div>
+        <h1>Игра Даше</h1>
+        <p class="lead">Исследуй закоулки, собирай косметику, чини провода и открывай двери!</p>
+        <div class="mode-row">
+          <button class="mode selected" data-mode="1" type="button">1 игрок</button>
+          <button class="mode" data-mode="2" type="button">2 игрока</button>
+        </div>
+        <div id="soloChoice" class="choice-row">
+          <label for="heroSelect">Персонаж</label>
+          <select id="heroSelect">
+            <option value="dasha">Даша · розовая</option>
+            <option value="helper">Подруга · бирюзовая</option>
+          </select>
+        </div>
+        <div class="choice-row">
+          <label for="levelSelect">Выбор уровня</label>
+          <select id="levelSelect"></select>
+        </div>
+        <button id="startBtn" class="primary" type="button">Начать приключение</button>
+        <div class="minigame-launchers">
+          <button id="chessOpen" class="secondary" type="button">♞ Шахматная задачка</button>
+          <button id="medicalQuizOpen" class="secondary" type="button">✚ Опрос для медицинских стажёров</button>
+        </div>
+        <div class="menu-info">
+          <div><b>1 игрок</b><span>Стрелки или WASD — одна выбранная героиня.</span></div>
+          <div><b>2 игрока</b><span>Даша — стрелки · Подруга — W A S D.</span></div>
+          <div><b>Задания</b><span>E — взаимодействие · Q — вернуть ящик · Провода — мышкой · R — заново · P — пауза.</span></div>
+        </div>
+        <p class="save-note">Открывай уровни по порядку — прогресс сохраняется в браузере.</p>
+      </div>
+    </section>
+
+    <section id="pause" class="overlay hidden">
+      <div class="panel compact-panel">
+        <div class="eyebrow">ПЕРЕРЫВ</div><h2>Пауза</h2>
+        <p>Твой прогресс на уровне сохранён.</p>
+        <button id="resumeBtn" class="primary" type="button">Продолжить</button>
+        <button id="restartBtn" class="secondary" type="button">Перезапустить уровень</button>
+        <button id="pauseMenuBtn" class="secondary" type="button">В меню</button>
+      </div>
+    </section>
+
+    <section id="win" class="overlay hidden">
+      <div class="panel compact-panel">
+        <div class="eyebrow">✨ ОТЛИЧНАЯ РАБОТА ✨</div>
+        <h2 id="winTitle">Уровень пройден!</h2>
+        <p id="winStats"></p>
+        <button id="nextBtn" class="primary" type="button">Следующий уровень</button>
+        <button id="winMenuBtn" class="secondary" type="button">В меню</button>
+      </div>
+    </section>
+
+    <section id="wireOverlay" class="overlay hidden" aria-modal="true" role="dialog">
+      <div class="panel wire-panel">
+        <div class="eyebrow">МИНИ-ЗАДАНИЕ · ЭЛЕКТРОЩИТОК</div>
+        <h2>Соедини одинаковые провода</h2>
+        <p>Нажми цвет слева, затем такой же цвет справа. Нужно соединить все четыре пары.</p>
+        <div id="wireBoard" class="wire-board"></div>
+        <div id="wireMessage" class="wire-message">Найди четыре совпадающих цвета.</div>
+        <button id="wireClose" class="secondary" type="button">Закрыть щиток</button>
+      </div>
+    </section>
+
+    <section id="chessOverlay" class="overlay hidden" aria-modal="true" role="dialog">
+      <div class="panel chess-panel">
+        <div class="eyebrow">ШАХМАТНАЯ МИНИ-ИГРА · ТАКТИКА</div>
+        <h2>Найди двойной удар</h2>
+        <p>Белый конь должен одним ходом напасть и на чёрного короля, и на ладью. Выбери коня, затем клетку назначения.</p>
+        <div class="chess-legend"><span>♘ Белый конь</span><span>♚ Чёрный король</span><span>♜ Чёрная ладья</span></div>
+        <div id="chessBoard" class="chess-board" aria-label="Шахматная доска 5 на 5"></div>
+        <div id="chessMessage" class="wire-message">Найди клетку для двойного удара.</div>
+        <button id="chessClose" class="secondary" type="button">Закрыть задачу</button>
+      </div>
+    </section>
+
+    <section id="medicalQuizOverlay" class="overlay hidden" aria-modal="true" role="dialog">
+      <div class="panel medical-panel">
+        <div class="eyebrow">УЧЕБНЫЙ ОПРОС · ОСНОВЫ МЕДИЦИНСКОЙ ПРАКТИКИ</div>
+        <h2>Вопросы для стажёра</h2>
+        <p class="medical-disclaimer">Тренировка по безопасности пациента, коммуникации и работе команды. Не заменяет обучение, клинические рекомендации или протоколы учреждения.</p>
+        <div id="medicalQuizProgress" class="quiz-progress">Вопрос 1 из 8</div>
+        <h3 id="medicalQuizQuestion" class="medical-question"></h3>
+        <div id="medicalQuizAnswers" class="medical-answers"></div>
+        <div id="medicalQuizFeedback" class="medical-feedback">Выбери один ответ.</div>
+        <button id="medicalQuizNext" class="primary hidden" type="button">Следующий вопрос</button>
+        <button id="medicalQuizClose" class="secondary" type="button">Закрыть опрос</button>
+      </div>
+    </section>
+  </main>
+  <div id="touch">
+    <div class="pad p1"><span>Даша</span><button type="button" data-key="ArrowLeft" aria-label="Даша: влево">◀</button><button type="button" data-key="ArrowRight" aria-label="Даша: вправо">▶</button><button type="button" data-key="ArrowUp" aria-label="Даша: прыжок">▲</button><button type="button" class="action-button" data-key="KeyE" aria-label="Даша: действие">E</button><button type="button" data-key="ArrowDown" aria-label="Даша: вниз">▼</button></div>
+    <div class="acts"><button type="button" data-key="KeyQ" aria-label="Вернуть ящик">Q</button><button type="button" data-key="KeyP" aria-label="Пауза">❚❚</button></div>
+    <div class="pad p2"><span>Подруга</span><button type="button" data-key="KeyA" aria-label="Подруга: влево">◀</button><button type="button" data-key="KeyD" aria-label="Подруга: вправо">▶</button><button type="button" data-key="KeyW" aria-label="Подруга: прыжок">▲</button><button type="button" class="action-button" data-key="KeyE" aria-label="Подруга: действие">E</button><button type="button" data-key="KeyS" aria-label="Подруга: вниз">▼</button></div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
